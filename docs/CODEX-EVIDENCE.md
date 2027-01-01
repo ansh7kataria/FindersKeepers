@@ -45,3 +45,14 @@ Runtime AI is distinct from Codex assistance: the default matcher is determinist
 ## Limitations
 
 Catalogue review dates show inspection, not guaranteed openings or payouts. Unknown eligibility, effort or fees are not treated as verified. A shortlist lives in browser storage and can be backed up as JSON; there is no online account or cloud database in this release. The 24-case simulated acceptance suite is separate from the real-browser smoke test. No production deployment or remote CI result is asserted here.
+## Organizer crosswalk and post-release review (1 January 2027)
+
+The earlier table records development milestones and uses Design and Release as labels. For the organizer's eight stages: Understand, Plan (including Design), Build, Test and Review are evidenced above; Document is represented by the README, BUILD-LOG, MODEL-USAGE, AGENTS and this pack; Ship is the runnable v1.1.0 release; Automate is the test and CI workflow. This crosswalk does not invent missing historical logs.
+
+Repository: https://github.com/ansh7kataria/FindersKeepers. Runnable release: https://github.com/ansh7kataria/FindersKeepers/releases/tag/v1.1.0. The release is pinned to commit c431575. This documentation update is subsequent to that release and does not alter its code or ZIP.
+
+The public GitHub Actions tag run at c431575 completed successfully: its log reported 130 tests passed, zero failed, artifact validation and demo hash verification. This supersedes the earlier checkpoint's statement that no remote CI result was asserted. The checks are automated and offline/loopback; they are not independent real-user research.
+
+A manual review of the extracted standalone demo on 1 January 2027 exercised exclusions, refusal of guaranteed-work claims, relaxed constraints, browse filters, save and reload, notes, manual links, export and import. The included catalogue remained usable when a live Himalayas refresh failed. An invalid HTTP link was rejected, but the feedback toast appeared blurred behind the modal. One AI Quiz source was checked. These are limited spot checks, not guarantees of current openings, payment or complete source coverage.
+
+The broader idea is continuous, personalized earning-opportunity discovery. This release is a narrower local-first prototype with curated leads and unverified provider availability; it does not establish continuous autonomous discovery. Live Groq inference and live contract retrieval were not exercised in final verification. Historical per-call token logs and exact reasoning settings are unavailable rather than reconstructed.
