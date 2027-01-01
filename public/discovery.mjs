@@ -27,7 +27,7 @@ const rankCategory=train(catalogue);
 const normalize=v=>v.toLowerCase().replace(/[’]/g,"'").replace(/gurugram/g,'gurgaon').replace(/bengaluru/g,'bangalore').replace(/work from home|wfh/g,'remote').replace(/(?:can't|cannot|can not|couldn't|won't|don't|do not|dont|not interested in|not comfortable with|not good at|not able to)/g,'no').replace(/(?:₹|rs\.?)\s*/g,'₹').replace(/(\d),(\d)/g,'$1$2');
 const catPatterns={
  Teaching:/\b(?:teach\w*|tutor\w*|tuition|lessons?|training|classes)\b/,
- Freelance:/\b(?:excel|spreadsheets?|freelanc\w*|sql|python|design\w*|writing|content|translation|data|web|video|marketing|powerpoint|accounting|developer|editing)\b/,
+ Freelance:/\b(?:excel|spreadsheets?|power\s*bi|freelanc\w*|sql|python|design\w*|writing|content|translation|data|web|video|marketing|powerpoint|accounting|developer|editing)\b/,
  Testing:/\b(?:test\w*|qa|bug\w*|feedback|usability)\b/,
  Creative:/\b(?:phot\w*|camera|illustrat\w*|stock images?)\b/,
  Competitions:/\b(?:competitions?|contests?|hackathons?|quiz(?:zes)?|prizes?|ctfs?|idea challenges?|capture.the.flag)\b/,
@@ -39,7 +39,20 @@ const catPatterns={
 export function interpret(turns){
  const x={skip:[],interests:[],city:'',words:[],goal:0,hours:0};
  for(const turn of turns){
- let q=normalize(turn);
+ const q=normalize(turn);
+ const excluded=Array.from(q.matchAll(/\b(?:no|not|avoid|exclude|without)\s+([^.!?;]+)/g), m=>m[1])
+  .flatMap(clause=>clause.split(/\s*,\s*|\s+(?:or|and)\s+/))
+  .map(term=>term.replace(/^(?:and |or |any )+/, '').trim());
+ if(excluded.some(term=>/^(?:upfront|joining) (?:fees?|costs?|charges?)$/.test(term)))x.free=true;
+ if(excluded.some(term=>/^(?:commissions?|(?:hidden )?(?:platform|equipment) (?:fees?|costs?))$/.test(term)))x.noExtraCosts=true;
+ if(excluded.some(term=>/^whatsapp(?: (?:groups?|channels?))?$/.test(term)))x.noWhatsApp=true;
+ if(excluded.some(term=>/^sponsor(?: (?:accounts?|registration|signups?))$/.test(term)))x.noSponsorAccount=true;
+ if(/\b(?:guaranteed (?:paid|payment|pay)|(?:guaranteed|confirmed) (?:\w+ ){0,3}(?:work|job|opening|shift)s?)\b/.test(q))x.confirmed=true;
+ const cap=q.match(/\b(?:only|up to|at most|no more than|maximum(?: of)?)\s+(\d{1,3})\s*(minutes?|mins?|hours?|hrs?)\b|\b(\d{1,3})\s*(minutes?|mins?|hours?|hrs?)\s*(?:max|total)\b/);
+ if(cap){const amount=cap[1]||cap[3], unit=cap[2]||cap[4];x.timeLimit=amount+' '+unit}
+ if(/\bflexible time limit\b/.test(q))x.timeLimit='';
+ if(/\bshow unverified leads\b/.test(q))x.confirmed=false;
+ if(/\ballow other costs\b/.test(q))x.noExtraCosts=false;
  if(/\b(?:any work|anything|all types|anything else|something else)\b/.test(q)){x.interests=[];x.words=[];x.eventKinds=[];x.solo=false;x.aiResearch=false}
  const eventTypes=[['hackathon',/\bhackathons?\b/],['quiz',/\bquiz(?:zes)?\b/],['ctf',/\b(?:ctfs?|capture.the.flag)\b/],['idea',/\bidea (?:competitions?|contests?|challenges?)\b/]];
  const kinds=eventTypes.filter(([,re])=>re.test(q)).map(([kind])=>kind);
@@ -74,8 +87,9 @@ export function interpret(turns){
  if(hrs&&+hrs[1]<=168){x.hours=+hrs[1];x.period=['day','daily'].includes(hrs[2])?'day':hrs[2]?'week':'unspecified'}
  for(const [cat,re] of Object.entries(catPatterns)){
  if(!re.test(q))continue;
+ const listedExclusion=excluded.some(term=>new RegExp("^(?:"+re.source+")$").test(term));
  const deny=new RegExp("(?:\\bno\\b|\\bnot\\b|never|avoid|except|exclude|without|hate|skip|stop|nothing involving|anything but|other than|unable to)(?:\\s+(?:want|interested|in|to|do|any|like|be|a|able|more|online|good|at|can|have|doing|of|for|as|with)){0,5}\\s+"+re.source).test(q);
- if(deny){if(!x.skip.includes(cat))x.skip.push(cat);x.interests=x.interests.filter(c=>c!==cat)}
+ if(deny||listedExclusion){if(!x.skip.includes(cat))x.skip.push(cat);x.interests=x.interests.filter(c=>c!==cat)}
  else if(!x.skip.includes(cat)&&!x.interests.includes(cat))x.interests.push(cat)
  }
  if(/\b(?:actually|allow|include|open to)\b.*\b(?:teach|teaching|tutoring)\b/.test(q)&&!q.includes('no ')){x.skip=x.skip.filter(c=>c!=='Teaching');x.interests.push('Teaching')}
@@ -90,9 +104,15 @@ export function regional(d,city){
 }
 export function agent(turns,live=[],limit=3){
  const p=interpret(turns),city=regions[p.city],preference=rankCategory(p.words.join(' ')).category;
- const constraints=[...(p.eventKinds||[]).map(k=>({hackathon:'Hackathons',quiz:'Quizzes',ctf:'CTF',idea:'Idea contests'})[k]),p.solo&&'Solo entry',p.aiResearch&&'AI research permitted',city,p.mode,p.time,p.late&&'Evenings',p.phone&&'Phone available',p.free&&'Free registration',p.registry&&'e-Shram only',p.noVehicle&&'No vehicle',p.hours&&p.hours+' h'+(p.period==='day'?'/day':p.period==='week'?'/week':''),...p.skip.map(c=>'Exclude '+c.toLowerCase())].filter(Boolean);
+ const constraints=[...(p.eventKinds||[]).map(k=>({hackathon:'Hackathons',quiz:'Quizzes',ctf:'CTF',idea:'Idea contests'})[k]),p.solo&&'Solo entry',p.aiResearch&&'AI research permitted',city,p.mode,p.time,p.late&&'Evenings',p.phone&&'Phone available',p.free&&'Free registration',p.noExtraCosts&&'No extra costs',p.noWhatsApp&&'No WhatsApp',p.noSponsorAccount&&'No sponsor account',p.confirmed&&'Confirmed opportunity',p.timeLimit&&('Time limit '+p.timeLimit),p.registry&&'e-Shram only',p.noVehicle&&'No vehicle',p.hours&&p.hours+' h'+(p.period==='day'?'/day':p.period==='week'?'/week':''),...p.skip.map(c=>'Exclude '+c.toLowerCase())].filter(Boolean);
  let follow='',choices=[],note='';
  const ask=(question,options)=>{follow=question;choices=options};
+ // The catalogue and feed do not verify bookings, total effort or all incidental costs.
+ if(p.confirmed||p.timeLimit||p.noExtraCosts){
+  const limits=[p.confirmed&&'an available opening or guaranteed payment',p.timeLimit&&'a fit within '+p.timeLimit,p.noExtraCosts&&'that commissions and equipment costs are absent'].filter(Boolean);
+  const options=[p.confirmed&&'Show unverified leads',p.timeLimit&&'Flexible time limit',p.noExtraCosts&&'Allow other costs'].filter(Boolean);
+  return {p,rows:[],constraints,note:'I can’t verify '+limits.join(' or ')+' from these sources.',follow:'Would you like to relax one of these requirements?',choices:options};
+ }
  if(!p.interests.length&&!p.solo&&!p.mode&&!city&&!p.time&&!p.phone&&!p.late&&!p.newbie&&!p.language&&!p.registry&&!p.free&&!p.skip.length&&!p.urgent){
  ask('What kind of work would suit you?',['Work from home','Local shifts','Phone only','I have a bike']);
  return {p,rows:[],constraints,follow,choices,note:p.goal?'I’ll treat ₹'+p.goal.toLocaleString('en-IN')+' as your goal.':'I can help narrow down work in India.'}
@@ -100,6 +120,7 @@ export function agent(turns,live=[],limit=3){
  const candidates=[...live,...catalogue].map(d=>regional(d,p.city)).map(d=>{
  const cat=d.cat,onsite=d.where==='On-site',vehicle=/Delivery|Driving/.test(cat);
  if(p.eventKinds?.length&&!p.eventKinds.includes(d.kind))return null;
+ if(p.noWhatsApp&&d.requiresWhatsApp||p.noSponsorAccount&&d.requiresSponsorAccount)return null;
  if(p.solo&&d.solo!==true||p.aiResearch&&d.aiResearch!==true)return null;
  if(p.skip.includes(cat)||p.mode&&(p.mode==='Remote')===onsite||p.registry&&!d.registry||p.free&&!d.free||p.noVehicle&&vehicle)return null;
  if(p.phone&&!['local','test','user','porter','flex','blink','swig','uber'].includes(d.id))return null;
@@ -135,6 +156,7 @@ export function agent(turns,live=[],limit=3){
  if(rows.every(r=>r.cat==='Competitions'))note=p.aiResearch?'AI assistance is limited to research and idea development. Check the original rules before using it.':'Check the entry rules and deadline. Prizes depend on winning.';
  if(p.urgent)note='I can’t confirm payment on your timeline. Check the shift date and payout terms before accepting.';
  else if(p.time||p.late)note='I can’t confirm exact hours. Check '+[p.time&&p.time.toLowerCase(),p.late&&'evenings'].filter(Boolean).join(' and ')+' with the provider before committing.';
+ if(p.noWhatsApp||p.noSponsorAccount)note+=' Check the source for any account or channel requirements that are not listed here.';
  if(p.goal)note+=' I can’t verify that these will cover ₹'+p.goal.toLocaleString('en-IN')+'.';
  if(!city&&!p.mode&&rows.some(d=>d.where==='On-site'))ask('Which city, or would you prefer remote work?',['Gurugram','Pune','Remote only']);
  else if(!p.interests.length&&!p.phone&&!p.mode&&!p.registry)ask('What would you like to narrow down?',['Phone only','Remote only','Local shifts']);

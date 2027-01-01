@@ -18,6 +18,44 @@ test('urgent payment warning',()=>{const a=agent(['I have no experience and need
 test('structured registry flag respected',()=>{let r=agent(['e-shram only']);assert(r.rows.length&&r.rows.every(d=>d.registry))});
 test('time conflict rules',()=>assert(!agent(['I want to teach on weekends']).rows.find(d=>d.id==='ved')));
 test('no vehicle constraint',()=>assert(!agent(['I want work without a bike']).rows.some(x=>x.where==='On-site'&&x.id!=='local')));
+test('joint exclusions retain the up-front fee filter and all named work exclusions',()=>{
+ const result=agent(['No teaching, tutoring, or delivery. Remote only, no upfront fees.']);
+ assert.deepEqual(result.p.skip,['Teaching','Delivery']);
+ assert.equal(result.p.free,true);
+ assert.equal(agent(['Excel, no teaching or upfront fees']).p.free,true);
+});
+test('Power BI alone maps to freelance work',()=>assert(agent(['I build Power BI reports']).rows.some(d=>d.cat==='Freelance')));
+test('guaranteed payment and a confirmed opening require verification',()=>{
+ for(const request of ['Guaranteed paid remote work this week, no contests','Confirmed Gurugram shift tonight with same-day payout']){
+  const result=agent([request]);
+  assert.equal(result.rows.length,0);
+  assert.match(result.note,/available opening or guaranteed payment/);
+ }
+ assert(agent(['Confirmed Gurugram shift','Show unverified leads']).rows.length);
+});
+test('strict effort caps withhold unknown matches and can be relaxed explicitly',()=>{
+ const request='Only 30 minutes total for remote solo contests';
+ const result=agent([request]);
+ assert.equal(result.rows.length,0);
+ assert.match(result.note,/30 minutes/);
+ assert.equal(agent(['Only 1 hour per week for remote solo hackathons']).rows.length,0);
+ assert.equal(agent([request,'Flexible time limit']).p.timeLimit,'');
+});
+test('no commission or equipment cost is distinct from free registration',()=>{
+ const result=agent(['Remote work without commissions or equipment costs']);
+ assert.equal(result.p.noExtraCosts,true);
+ assert.equal(result.rows.length,0);
+ assert.match(result.note,/commissions and equipment costs/);
+});
+test('known required channels and sponsor accounts are excluded',()=>{
+ const now=Date.now;
+ try{
+  Date.now=()=>Date.parse('2026-12-31T18:30:00+05:30');
+  assert.deepEqual(agent(['Solo quiz, no WhatsApp']).rows,[]);
+  assert.deepEqual(agent(['Solo hackathon, no sponsor account']).rows,[]);
+  assert.equal(agent(['Only solo hackathons']).rows[0].id,'hackaxios-2027');
+ }finally{Date.now=now}
+});
 const html=fs.readFileSync(process.env.REVIEW_FILE||'dist/FindersKeepers.html','utf8'),js=html.match(/<script>([\s\S]+)<\/script>/)[1];
 function boot(store={},voice=false){
  const handlers={},nodes={};
@@ -26,7 +64,7 @@ function boot(store={},voice=false){
  const run=s=>vm.runInContext(s,ctx);run('Date.now=()=>Date.parse("2026-12-31T18:30:00+05:30")');run(js);
  return {n,run,click:dataset=>handlers.click({target:{closest:()=>({dataset})}}),text:()=>n('screen').innerHTML,handlers}
 }
-test('standalone contains all assets',()=>{assert(!/<script[^>]+src=|<link[^>]+stylesheet/.test(html));assert(html.includes('data:image/png;base64,'))});
+test('standalone contains all assets',()=>{assert(!/<script[^>]+src=|<link[^>]+stylesheet/.test(html));assert(!/url\(/i.test(html.match(/<style>([\s\S]+?)<\/style>/)[1]))});
 test('two obvious routes, no income form',()=>{const b=boot();assert.equal(b.n('nav').innerHTML.match(/data-go/g).length,2);assert(b.text().includes('textarea'));assert(!b.text().includes('goalform'))});
 test('voice only with supported browser and opt in',()=>{assert(!boot().text().includes('data-do="voice"'));const b=boot({},true);assert(b.text().includes('Dictate a message'));b.click({do:'voice'});assert(b.n('panel').innerHTML.includes('Start microphone'));assert.equal(b.run('rec'),null)});
 test('browse all, filter, type, reset',()=>{const b=boot();b.click({go:'browse'});assert.equal(b.run('shown.length'),catalogue.length);b.click({filter:'Teaching'});assert(b.run('shown.every(x=>x.cat==="Teaching")'));b.handlers.input({target:{id:'query',value:'vedantu'}});assert.equal(b.run('shown.length'),1);b.click({do:'clear'});assert.equal(b.run('shown.length'),catalogue.length)});

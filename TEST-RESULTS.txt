@@ -1,0 +1,17 @@
+FindersKeepers v1.1 verification
+Node.js 24.15.0
+
+npm test
+130 passed, 0 failed, 0 skipped.
+Coverage includes the local matcher, shortlist, generated artifacts, loopback API and fixture-based integrations.
+The generated server module was valid ESM and exported a fetch handler.
+The rebuilt standalone demo matched demo/FindersKeepers.html byte for byte.
+Demo SHA-256: 92d12ad3d6167b0b0f66a488adf8260e5f457b14f8ee749a85638cb620dd0369
+
+Simulated business acceptance
+The same 24 cases recorded 16 passes and 8 failures before the final fixes, and 24 passes and 0 failures after the fixes.
+The scenarios use synthetic inputs and a simulated DOM.
+
+Headless Chrome
+Passed local launch, filtering, source-date display, shortlist progress and reload persistence, backup download and restore, invalid backup handling, mobile layout and blocked-network fallback.
+No paid model calls were made.

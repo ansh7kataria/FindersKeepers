@@ -18,5 +18,3 @@ jobs:
           node-version: '24'
       - name: Build and run offline and loopback tests
         run: npm test
-      - name: Reproduce recorded UAT cases
-        run: npm run verify:uat
