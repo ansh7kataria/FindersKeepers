@@ -1,0 +1,14 @@
+{
+  "name": "finderskeepers",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Private, local-first opportunity discovery and shortlist",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node build.mjs && node offline.mjs",
+    "test": "npm run build && node --test discovery.test.mjs test.mjs lab.test.mjs release.test.mjs groq.test.mjs http.test.mjs && node scripts/validate-artifact.mjs && node scripts/verify-demo.mjs",
+    "uat": "node uat/business-uat.mjs",
+    "verify:uat": "node scripts/verify-uat.mjs",
+    "start": "node preview.mjs"
+  }
+}

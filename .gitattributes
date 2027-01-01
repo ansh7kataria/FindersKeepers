@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# The standalone HTML build embeds these original bytes, including their line endings.
+public/** -text
+demo/** -text
+*.png binary
