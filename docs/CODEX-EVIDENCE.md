@@ -17,7 +17,7 @@ The following eight-stage mapping links implementation decisions to their eviden
 | 5. Test | Reproduced business cases, added regressions for explicit exclusions, skills, fees and effort limits; tested integration failure and injection handling with fixtures. | [Discovery tests](../discovery.test.mjs), [HTTP tests](../http.test.mjs), [Groq tests](../groq.test.mjs); 130 engineering tests passed from fresh extraction. |
 | 6. Review | Identified eight business acceptance failures in an earlier simulated-DOM run (16/24 passed); fixed and retested the same synthetic suite (24/24 passed). Reviewed the actual release and assets. | [Test results](../TEST-RESULTS.txt); [milestones](../BUILD-LOG.md). These are recorded synthetic scenario results, not independent live user research. |
 | 7. Release | Verified Chromium smoke checks (local launch, filtering, saved progress and reload, backup, mobile and blocked-network fallback); compared archive bytes with the committed source. | [Browser test](../scripts/browser-test.mjs), [artifact validation](../scripts/validate-artifact.mjs), [demo hash check](../scripts/verify-demo.mjs). Runnable release is local; no live hosting claimed. |
-| 8. Automate | Codified checks as a repeatable npm test command and CI workflow on push, PR and manual dispatch; no paid provider calls in default tests. | [Package commands](../package.json), [GitHub Actions definition](../.github/workflows/verify.yml). Remote CI execution is not claimed until the public workflow runs. |
+| 8. Automate | Codified checks as a repeatable npm test command and CI workflow on push, PR and manual dispatch; no paid provider calls in default tests. | [Package commands](../package.json), [GitHub Actions definition](../.github/workflows/verify.yml). The public tag run passed; see the post-release review below. |
 
 ## Capability use and fit
 
@@ -44,14 +44,14 @@ Runtime AI is distinct from Codex assistance: the default matcher is determinist
 
 ## Limitations
 
-Catalogue review dates show inspection, not guaranteed openings or payouts. Unknown eligibility, effort or fees are not treated as verified. A shortlist lives in browser storage and can be backed up as JSON; there is no online account or cloud database in this release. The 24-case simulated acceptance suite is separate from the real-browser smoke test. No production deployment or remote CI result is asserted here.
+Catalogue review dates show inspection, not guaranteed openings or payouts. Unknown eligibility, effort or fees are not treated as verified. A shortlist lives in browser storage and can be backed up as JSON; there is no online account or cloud database in this release. The 24-case simulated acceptance suite is separate from the real-browser smoke test. No production deployment is claimed; the public CI result is documented below.
 ## Organizer crosswalk and post-release review (1 January 2027)
 
 The earlier table records development milestones and uses Design and Release as labels. For the organizer's eight stages: Understand, Plan (including Design), Build, Test and Review are evidenced above; Document is represented by the README, BUILD-LOG, MODEL-USAGE, AGENTS and this pack; Ship is the runnable v1.1.0 release; Automate is the test and CI workflow. This crosswalk does not invent missing historical logs.
 
 Repository: https://github.com/ansh7kataria/FindersKeepers. Runnable release: https://github.com/ansh7kataria/FindersKeepers/releases/tag/v1.1.0. The release is pinned to commit c431575. This documentation update is subsequent to that release and does not alter its code or ZIP.
 
-The public GitHub Actions tag run at c431575 completed successfully: its log reported 130 tests passed, zero failed, artifact validation and demo hash verification. This supersedes the earlier checkpoint's statement that no remote CI result was asserted. The checks are automated and offline/loopback; they are not independent real-user research.
+The public GitHub Actions tag run at c431575 completed successfully: its log reported 130 tests passed, zero failed, artifact validation and demo hash verification. The v1.1.0 release documentation predates this run; this main-branch evidence update records it. The checks are automated and offline/loopback; they are not independent real-user research.
 
 A manual review of the extracted standalone demo on 1 January 2027 exercised exclusions, refusal of guaranteed-work claims, relaxed constraints, browse filters, save and reload, notes, manual links, export and import. The included catalogue remained usable when a live Himalayas refresh failed. An invalid HTTP link was rejected, but the feedback toast appeared blurred behind the modal. One AI Quiz source was checked. These are limited spot checks, not guarantees of current openings, payment or complete source coverage.
 
