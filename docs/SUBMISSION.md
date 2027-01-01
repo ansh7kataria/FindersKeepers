@@ -1,4 +1,4 @@
-# FindersKeepers v1.1
+# FindersKeepers v1.1 — GFG submission
 
 ## Submission copy
 
@@ -6,10 +6,10 @@
 | --- | --- |
 | Project title | FindersKeepers |
 | Track | Build with Codex, solo one-month build challenge |
-| Short pitch | FindersKeepers helps people in India find side gigs, paid research and competitions, check the source, and track promising leads in a private shortlist. Open the standalone demo and go from a plain-language request to a saved opportunity in one session. |
+| Short pitch | FindersKeepers helps people in India find side gigs, paid research and competitions, check the source and constraints, and track promising leads in a private shortlist. Open the standalone demo and go from a plain-language request to a saved opportunity in one session. |
 | Problem and audience | People looking for income beyond their main occupation have to search across providers, check eligibility and keep track of promising options. |
-| Demo | Open demo/FindersKeepers.html from the release ZIP. The file runs in a desktop browser. |
-| Source and evidence | The release ZIP contains the source, README, Codex evidence, engineering results and AI disclosure. |
+| Demo | Open demo/FindersKeepers.html from the runnable release or repository checkout. It requires no installation, account or key. |
+| Repository and evidence | Repository containing source, commit history, AGENTS.md, runnable demo and [Codex Evidence Pack](CODEX-EVIDENCE.md). |
 | Technology | Browser JavaScript and local storage, with an optional loopback Node.js server. |
 
 ## Demo walkthrough

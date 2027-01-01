@@ -1,16 +1,47 @@
-# Codex development evidence
+# Codex Evidence Pack — FindersKeepers v1.1
 
-| Phase | Codex work | Result and verification |
+## Project and outcome
+
+FindersKeepers helps people in India discover extra-income opportunities, check constraints and save leads without uploading their private shortlist. A standalone application is available in [the runnable demo](../demo/FindersKeepers.html); it needs no account, library installation or API key. The central design decision is to distinguish a provider directory from a verified opening or payout.
+
+## Eight-stage lifecycle evidence
+
+The following eight-stage mapping links implementation decisions to their evidence and verification.
+
+| Stage | Codex-assisted work and decision | Evidence / result |
 | --- | --- | --- |
-| Requirements and design | Examined the existing discovery baseline and defined a workflow around searching, checking requirements and saving a lead. | Chat and Browse are independent entry points into a common local shortlist. |
-| Implementation | Edited catalogue, tracker, backup, local server and optional reranking code. | Offline single-file demo, privacy-preserving tracker, fixture-tested server integrations. |
-| Review and repair | Reproduced the earlier acceptance suite and diagnosed missing exclusions, effort and cost limits, Power BI matching and overconfident responses to confirmed-work requests. | The same 24-case simulated suite improved from 16 passes and 8 failures to 24 passes. Six focused regressions are in discovery.test.mjs. |
-| Browser and release | Used shell and Git tooling along with a disposable headless Chrome profile. | 130 automated tests, a reproducible standalone build, and browser coverage for local launch, filtering, persistence, backup download and restore, invalid backup, mobile layout and blocked-network fallback. |
+| 1. Understand | Examined the discovery baseline, narrowed the problem to side-income discovery, eligibility and follow-through instead of a generic job board. | [Problem and demo](SUBMISSION.md); [development milestones](../BUILD-LOG.md). |
+| 2. Plan | Chose a no-key, dependency-free standalone path; optional integrations remain separate and require consent. Defined source verification, save/reload, failure and release checks. | [Repository instructions](../AGENTS.md); [run and test](../README.md). |
+| 3. Design | Designed distinct Chat and Browse routes, source-linked matching, local shortlist and backup. Hard constraints precede ranking; unavailable evidence is not invented. | [Application](../public/app.mjs), [discovery](../public/discovery.mjs), [tracker](../public/tracker.mjs), [guard](../public/guard.mjs). |
+| 4. Build | Implemented catalogue, classifier-assisted discovery, shortlist management, optional loopback server and deterministic fallback. Built single-file HTML and verified its content. | [Build scripts](../build.mjs), [standalone builder](../offline.mjs), [local matcher](../public/model.mjs), [optional reranker](../groq.mjs). |
+| 5. Test | Reproduced business cases, added regressions for explicit exclusions, skills, fees and effort limits; tested integration failure and injection handling with fixtures. | [Discovery tests](../discovery.test.mjs), [HTTP tests](../http.test.mjs), [Groq tests](../groq.test.mjs); 130 engineering tests passed from fresh extraction. |
+| 6. Review | Identified eight business acceptance failures in an earlier simulated-DOM run (16/24 passed); fixed and retested the same synthetic suite (24/24 passed). Reviewed the actual release and assets. | [Test results](../TEST-RESULTS.txt); [milestones](../BUILD-LOG.md). These are recorded synthetic scenario results, not independent live user research. |
+| 7. Release | Verified Chromium smoke checks (local launch, filtering, saved progress and reload, backup, mobile and blocked-network fallback); compared archive bytes with the committed source. | [Browser test](../scripts/browser-test.mjs), [artifact validation](../scripts/validate-artifact.mjs), [demo hash check](../scripts/verify-demo.mjs). Runnable release is local; no live hosting claimed. |
+| 8. Automate | Codified checks as a repeatable npm test command and CI workflow on push, PR and manual dispatch; no paid provider calls in default tests. | [Package commands](../package.json), [GitHub Actions definition](../.github/workflows/verify.yml). Remote CI execution is not claimed until the public workflow runs. |
 
-The development records attribute the initial implementation and acceptance review to GPT-6.2 Sol, and v1.1 review work to GPT-6.3 Astra. Exact historical reasoning effort and the model settings for this final packaging session are unknown. Codex inspected source, edited files, reproduced tests and prepared the release. For runtime model settings see [AI usage](../MODEL-USAGE.md).
+## Capability use and fit
 
-## Architecture and limits
+- Repository guidance: AGENTS.md constrains edits, validation, privacy and model-call scope.
+- Shell-based implementation and review: inspect code, revise source, run builds and tests; verify a clean extraction instead of relying on a working directory.
+- Git history and reproducible packaging: development milestones and independently verified reproducible release.
+- Adversarial and user-facing checks: synthetic hard constraint and malformed-input tests; separate headless browser smoke testing. No autonomous third-party submissions, paid calls or private data transfer.
 
-The standalone browser app runs deterministic filters and classifier-assisted ordering against local catalogue records. The shortlist and notes stay in browser storage and can be backed up as JSON. The optional loopback server adds fixture-tested contract lookup and consent-gated Groq reranking limited to eligible public candidates. [Repository instructions](../AGENTS.md)
+## Model and reasoning-effort discipline
 
-Catalogue review dates indicate when a source was inspected. Openings, total effort, costs, eligibility and payouts can change or be unavailable. An empty response for a hard requirement means the app lacks sufficient evidence of a match. The simulated acceptance suite used synthetic inputs and is separate from the real-browser smoke test. Live Groq and live contract retrieval were not exercised during final verification.
+The development records attribute the initial implementation and acceptance review to **GPT-6.2 Sol**, and the v1.1 review and revisions to **GPT-6.3 Astra**. The initial discovery baseline is also attributed to Astra in MODEL-USAGE.md. The observed division was implementation and broad acceptance versus focused critical review and regression repair. Historical exact reasoning-effort settings, per-call logs and final packaging model settings are unavailable; no settings, token costs or hidden reasoning are reconstructed. Deterministic build, tests, archive verification and hashing do not require runtime LLM inference.
+
+Runtime AI is distinct from Codex assistance: the default matcher is deterministic filtering and classifier-assisted ordering. Optional consent-gated Groq reranking defaults to openai/gpt-oss-20b, low reasoning, temperature 0.2 and 768 completion tokens; fixture tests validate request scope and fallback. Live Groq inference and live contract retrieval were not exercised during final verification. [Model usage](../MODEL-USAGE.md).
+
+## Judging criteria and supporting evidence
+
+| Criterion | Points available | Where to review |
+| --- | ---: | --- |
+| Lifecycle coverage and depth | 30 | Eight-stage evidence above; linked artifacts. |
+| Codex capability use and fit | 25 | Repository guidance, actual development and repeatable shell/Git checks. |
+| Model and reasoning-effort discipline | 20 | Known model assignments, runtime settings and explicitly unknown historical detail. |
+| Working result and engineering craft | 15 | Runnable demo, acceptance results, automated tests and reproducible build. |
+| Problem worth solving and originality | 10 | Problem framing, local-first privacy and exclusion-aware matching; no claim of market novelty without research. |
+
+## Limitations
+
+Catalogue review dates show inspection, not guaranteed openings or payouts. Unknown eligibility, effort or fees are not treated as verified. A shortlist lives in browser storage and can be backed up as JSON; there is no online account or cloud database in this release. The 24-case simulated acceptance suite is separate from the real-browser smoke test. No production deployment or remote CI result is asserted here.
